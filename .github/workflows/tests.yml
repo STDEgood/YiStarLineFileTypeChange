@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unittest:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 跑测试
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: 冒烟：转换 + 打包
+        run: |
+          python main.py samples/示例文档.md -t pdf -o build/smoke
+          python main.py samples/示例表格.csv -t xlsx -o build/smoke
+          python main.py samples/示例演示.pptx -t exe -o build/smoke
+          python main.py samples/示例演示.pptx -t apkproj -o build/smoke
+          dir build\smoke

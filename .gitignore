@@ -1,0 +1,29 @@
+# 构建产物
+build/
+dist/
+发布/
+*.spec
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# 转换过程的临时/中间文件
+samples/_*
+_*.tmp
+*.tmp
+
+# 本机账号会话（含令牌，绝不能提交）
+*.session.json
+converter-session.json
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

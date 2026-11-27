@@ -1,0 +1,8 @@
+Pillow>=9.0.0
+python-docx>=1.0.0
+openpyxl>=3.1.0
+python-pptx>=0.6.21
+lxml>=4.9.0
+
+# 可选：装了 PyYAML 会优先用它解析 YAML（未安装时使用内置的简化解析器）
+# PyYAML>=6.0

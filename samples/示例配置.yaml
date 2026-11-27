@@ -1,0 +1,21 @@
+# 示例配置：可以转成 JSON / TOML / XML / INI
+app:
+  name: YiStarLine 文件格式转换器
+  version: "1.0.0"
+  debug: false
+  port: 8080
+
+server:
+  host: 127.0.0.1
+  timeout: 30
+  keepalive: true
+
+features:
+  - 文档转换
+  - 表格转换
+  - 图片转换
+  - 压缩包转换
+
+limits:
+  max_size_mb: 200
+  workers: 4
