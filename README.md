@@ -1,10 +1,15 @@
 # YiStarLine 文件格式转换器
 
+[![tests](https://github.com/STDEgood/YiStarLineFileTypeChange/actions/workflows/tests.yml/badge.svg)](https://github.com/STDEgood/YiStarLineFileTypeChange/actions/workflows/tests.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![python](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](requirements.txt)
+
 一个纯 Python 实现、开箱即用的文件格式转换工具：命令行 + 图形界面双入口，
 覆盖**文档、表格、图片、数据、源代码、安装包、数据库、字幕、日历联系人、压缩包**十大类
 共 **85 种格式**、**3788 组可转换方向**。
 
 **普通用户请看 [`发布/`](发布) 目录 —— 那里有双击就能用的 exe，不用装任何东西。**
+（`发布/` 是构建产物，不在仓库里；克隆后运行 `python tools/build_exe.py` 即可生成）
 
 ---
 
