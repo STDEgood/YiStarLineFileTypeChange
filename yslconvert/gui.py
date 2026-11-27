@@ -83,7 +83,7 @@ class App(tk.Tk):
         self._cancel = False
         self._last_outdir: Path | None = None
         self._out_paths: dict[str, Path] = {}
-        self.account = account_mod.load_account()
+        self.account = account_mod.load_account(force_health=True)
         self._session_ok = 0
 
         self._setup_style()

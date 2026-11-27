@@ -288,7 +288,7 @@ def _client(account: Account, timeout: float = 8.0):
             code="sdk_missing",
             hint="请确认 YiStarLine Account 已正确安装（integration/python/yistarline_sso.py）。",
         )
-    base = account.base_url or base_url_from_install(account.install) or sdk.discover()
+    base = _default_base(account)
     return sdk, sdk.YiStarLineSSO(
         app_id=account.app_id or "ylc_unsigned",
         app_secret=account.app_secret,
@@ -297,17 +297,45 @@ def _client(account: Account, timeout: float = 8.0):
     )
 
 
-def health(account: Account | None = None, timeout: float = 1.5) -> dict:
+def _default_base(account: Account | None = None) -> str:
+    """当前应该连的地址：会话里记的 -> runtime.json 里的 -> 默认 8600。"""
+    if account is not None and account.base_url:
+        return account.base_url.rstrip("/")
+    return base_url_from_install(find_install()) or "http://127.0.0.1:8600"
+
+
+#: 健康探测结果缓存，避免服务没开时每次刷新都等超时
+_HEALTH_TTL_OK = 5.0
+_HEALTH_TTL_FAIL = 10.0
+_health_cache: dict[str, tuple[float, dict, bool]] = {}
+
+
+def health(account: Account | None = None, timeout: float = 0.8,
+           force: bool = False) -> dict:
+    """探一下服务是否在线。
+
+    只测**已经知道的那个地址**，不做 8600-8629 全端口扫描：
+    服务没启动时扫 30 个端口会白等十几秒，而端口本来就写在 runtime.json 里。
+    结果会缓存几秒，连按刷新也不会每下都等超时。
+    """
     sdk = load_sdk()
     if sdk is None:
         return {}
-    base = (account.base_url if account else "") or base_url_from_install(find_install()) or sdk.discover()
+    base = _default_base(account)
+    now = time.time()
+    if not force and base in _health_cache:
+        stamp, cached, ok = _health_cache[base]
+        if now - stamp < (_HEALTH_TTL_OK if ok else _HEALTH_TTL_FAIL):
+            return dict(cached)
     try:
         import urllib.request
 
         with urllib.request.urlopen(base + "/api/v1/health", timeout=timeout) as response:
-            return json.loads(response.read().decode("utf-8"))
+            info = json.loads(response.read().decode("utf-8"))
+        _health_cache[base] = (now, info, bool(info.get("ok")))
+        return info
     except Exception:
+        _health_cache[base] = (now, {}, False)
         return {}
 
 
@@ -568,7 +596,7 @@ def browser_login(account: Account, timeout: float = 180.0,
 # --------------------------------------------------------------------------
 # 对外入口
 # --------------------------------------------------------------------------
-def load_account() -> Account:
+def load_account(force_health: bool = False) -> Account:
     """读取本地会话；不联网失败也不会抛异常。"""
     data = _read_session()
     install = find_install()
@@ -586,24 +614,27 @@ def load_account() -> Account:
         install=install,
         preferences=dict(data.get("preferences") or {}),
     )
-    info = health(account)
+    info = health(account, force=force_health)
     account.service_ok = bool(info.get("ok"))
+    if account.access_token and account.expired:
+        # 过期的令牌一律丢弃，和是不是连得上服务无关
+        account.access_token = ""
+        account.expires_at = 0
+    account.base_url = account.base_url or _default_base(account)
     if not account.service_ok:
         account.error = "未检测到 YiStarLine Account 服务"
-    elif account.access_token and account.expired:
-        account.access_token = ""
     elif account.access_token:
         refresh(account)
     return account
 
 
 def developer_url(account: Account) -> str:
-    base = account.base_url or base_url_from_install(account.install) or "http://127.0.0.1:8600"
+    base = _default_base(account)
     return base.rstrip("/") + "/#/developer"
 
 
 def home_url(account: Account) -> str:
-    base = account.base_url or base_url_from_install(account.install) or "http://127.0.0.1:8600"
+    base = _default_base(account)
     return base.rstrip("/") + "/"
 
 
